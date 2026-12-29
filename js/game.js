@@ -349,42 +349,59 @@
     // Gravity
     p.vy = Math.min(820, p.vy + GRAVITY * dt);
 
-    // Move & collide X
+    const allSolids = [...state.level.platforms, ...state.level.conveyors];
+
+    // Move & resolve horizontal collisions (prevents clipping into platform sides)
     p.x += p.vx * dt;
     p.x = Math.max(10, Math.min(state.level.worldWidth - p.w - 10, p.x));
-
-    // Move & collide Y
-    const wasOnGround = p.onGround;
-    p.onGround = false;
-    p.y += p.vy * dt;
-
-    const allSolids = [...state.level.platforms, ...state.level.conveyors];
     for (const s of allSolids) {
-      if (p.x + p.w > s.x && p.x < s.x + s.w) {
-        if (p.vy >= 0 && p.y + p.h >= s.y && p.y + p.h - p.vy * dt <= s.y + 18) {
-          p.y = s.y - p.h;
-          p.vy = 0;
-          p.onGround = true;
-          if (s.speed) {
-            p.x += s.speed * dt;
+      if (p.y + p.h > s.y + 8 && p.y < s.y + s.h - 4) {
+        if (p.x + p.w > s.x && p.x < s.x + s.w) {
+          if (p.vx > 0) {
+            p.x = s.x - p.w;
+            p.vx = 0;
+          } else if (p.vx < 0) {
+            p.x = s.x + s.w;
+            p.vx = 0;
           }
         }
       }
     }
 
-    // Gondola landing deck attachment
+    // Move & resolve swept vertical collisions (prevents tunneling through platforms)
+    const wasOnGround = p.onGround;
+    const prevBottom = p.y + p.h;
+    p.onGround = false;
+    p.y += p.vy * dt;
+
+    for (const s of allSolids) {
+      if (p.x + p.w > s.x + 2 && p.x < s.x + s.w - 2) {
+        if (p.vy >= 0 && prevBottom <= s.y + 18 && p.y + p.h >= s.y) {
+          p.y = s.y - p.h;
+          p.vy = 0;
+          p.onGround = true;
+          if (s.speed) {
+            p.x += s.speed * dt;
+            p.x = Math.max(10, Math.min(state.level.worldWidth - p.w - 10, p.x));
+          }
+        }
+      }
+    }
+
+    // Gondola landing deck swept attachment
     p.attachedGondola = null;
     for (const g of state.gondolas) {
       const deckX = g.carriageX - g.w / 2 + 6;
       const deckY = g.carriageY + g.cableDrop - 6;
       const deckW = g.w - 12;
       if (p.x + p.w > deckX && p.x < deckX + deckW) {
-        if (p.vy >= 0 && p.y + p.h >= deckY && p.y + p.h - p.vy * dt <= deckY + 22) {
+        if (p.vy >= 0 && prevBottom <= deckY + 24 && p.y + p.h >= deckY) {
           p.y = deckY - p.h;
           p.vy = 0;
           p.onGround = true;
           p.attachedGondola = g;
           p.x += g.carriageX - g.prevCarriageX;
+          p.x = Math.max(10, Math.min(state.level.worldWidth - p.w - 10, p.x));
         }
       }
     }
