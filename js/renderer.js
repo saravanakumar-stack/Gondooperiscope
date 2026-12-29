@@ -625,6 +625,18 @@ class GameRenderer {
       if (!ref) continue;
       const startY = pr.y - 72;
 
+      // Safe corridor halo between reflector and exit gate
+      const corridor = ctx.createLinearGradient(ref.x, ref.y, state.level.exit.x, state.level.exit.y - 44);
+      corridor.addColorStop(0, "rgba(127, 216, 255, 0.14)");
+      corridor.addColorStop(1, "rgba(255, 225, 156, 0.16)");
+      ctx.strokeStyle = corridor;
+      ctx.lineWidth = 34 + Math.sin(time * 4 + i) * 4;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(ref.x, ref.y);
+      ctx.lineTo(state.level.exit.x, state.level.exit.y - 44);
+      ctx.stroke();
+
       // Beam from prism to reflector
       this.drawEnergyBeam(ctx, pr.x, startY, ref.x, ref.y, "rgba(255, 220, 130, 0.9)", time);
       // Beam from reflector to exit gate
