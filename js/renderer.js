@@ -51,6 +51,13 @@ class GameRenderer {
       if (!s.collected) this.drawShard(ctx, s, time);
     }
 
+    // Optional world-space tutorial signs (Level 1)
+    if (level.tutorials) {
+      for (const tut of level.tutorials) {
+        this.drawTutorialSign(ctx, tut, time);
+      }
+    }
+
     // Gondolas
     for (const g of state.gondolas) this.drawGondola(ctx, g, time);
 
@@ -613,6 +620,30 @@ class GameRenderer {
       ctx.textAlign = "center";
       ctx.fillText(`E · ${deg}° ROTATE`, pr.x, headY - 48 + bob);
     }
+    ctx.restore();
+  }
+
+  drawTutorialSign(ctx, tut, time) {
+    const bob = Math.sin(time * 2.5 + tut.x * 0.01) * 3;
+    ctx.save();
+    ctx.font = "bold 11px Segoe UI, sans-serif";
+    const padX = 12;
+    const w = ctx.measureText(tut.text).width + padX * 2;
+    const h = 24;
+    const x = tut.x - w / 2;
+    const y = tut.y - h / 2 + bob;
+
+    ctx.fillStyle = "rgba(8, 20, 38, 0.72)";
+    ctx.strokeStyle = "rgba(127, 216, 255, 0.5)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "#e6f4ff";
+    ctx.textAlign = "center";
+    ctx.fillText(tut.text, tut.x, y + 16);
     ctx.restore();
   }
 

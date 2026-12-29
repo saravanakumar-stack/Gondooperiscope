@@ -62,6 +62,12 @@ window.LEVELS = [
       { x: 1225, y: 340 },
       { x: 1520, y: 460 },
       { x: 1800, y: 500 }
+    ],
+    tutorials: [
+      { x: 220, y: 430, text: "A / D · MOVE   SPACE · JUMP" },
+      { x: 890, y: 370, text: "AVOID SENTRY CONE" },
+      { x: 1225, y: 270, text: "E / CLICK · ALIGN PRISM" },
+      { x: 1880, y: 390, text: "ENTER BEACON → LVL 2" }
     ]
   },
 
