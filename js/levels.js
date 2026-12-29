@@ -5,8 +5,8 @@ window.LEVELS = [
   {
     id: 1,
     code: "01",
-    name: "Alpine Station",
-    subtitle: "Learn the swinging gondola, rotating prism stalk, and periscope beam.",
+    name: "Snowy Mountain Station",
+    subtitle: "Ride the gondola, dodge 2 sentries, align 1 prism stalk to open the safe corridor.",
     palette: {
       skyTop: "#0a1d38",
       skyMid: "#1e4470",
@@ -51,7 +51,10 @@ window.LEVELS = [
     reflectors: [
       { x: 1510, y: 310, r: 22 }
     ],
-    sentries: [],
+    sentries: [
+      { x: 800, y: 452, minX: 785, maxX: 990, speed: 75 },
+      { x: 1450, y: 482, minX: 1435, maxX: 1605, speed: 80 }
+    ],
     hazards: [],
     shards: [
       { x: 530, y: 470 },
