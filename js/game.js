@@ -33,6 +33,9 @@
   const hudShards = document.getElementById("hud-shards");
   const hudHearts = document.getElementById("hud-hearts");
   const hudTimer = document.getElementById("hud-timer");
+  const hudConveyor = document.getElementById("hud-conveyor");
+  const hudConveyorPill = document.getElementById("hud-conveyor-pill");
+  const hudWindPill = document.getElementById("hud-wind-pill");
   const levelGrid = document.getElementById("level-grid");
   const btnMute = document.getElementById("btn-mute");
 
@@ -557,8 +560,18 @@
       state.shake = 0;
     }
 
-    // Update timer display smoothly
+    // Update timer & live environmental HUD indicators
     hudTimer.textContent = formatTime(state.elapsed);
+    if (hudConveyorPill) {
+      const hasConv = state.level.conveyors.length > 0;
+      hudConveyorPill.classList.toggle("hidden", !hasConv);
+      if (hasConv && hudConveyor) {
+        hudConveyor.textContent = state.conveyorDir >= 0 ? "⇄ FWD" : "⇄ REV";
+      }
+    }
+    if (hudWindPill) {
+      hudWindPill.classList.toggle("hidden", !state.crosswindActive);
+    }
   }
 
   // Loop

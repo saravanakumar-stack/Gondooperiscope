@@ -41,7 +41,7 @@ class GameRenderer {
 
     // Platforms & Conveyors
     for (const p of level.platforms) this.drawPlatform(ctx, p);
-    for (const cv of level.conveyors) this.drawConveyor(ctx, cv, time);
+    for (const cv of level.conveyors) this.drawConveyor(ctx, cv, time, state.conveyorDir || 1);
 
     // Hazards
     for (const hz of level.hazards) this.drawHazard(ctx, hz, time);
@@ -429,7 +429,7 @@ class GameRenderer {
     ctx.restore();
   }
 
-  drawConveyor(ctx, cv, time) {
+  drawConveyor(ctx, cv, time, conveyorDir = 1) {
     ctx.save();
     ctx.fillStyle = "#192d47";
     ctx.strokeStyle = "#7fd8ff";
@@ -439,13 +439,14 @@ class GameRenderer {
     ctx.fill();
     ctx.stroke();
 
-    // Animated directional chevrons
+    // Animated directional chevrons (reflects live conveyor reversal)
     ctx.save();
     ctx.beginPath();
     ctx.roundRect(cv.x + 4, cv.y + 4, cv.w - 8, cv.h - 8, 8);
     ctx.clip();
-    const dir = cv.speed >= 0 ? 1 : -1;
-    const offset = ((time * cv.speed) % 28 + 28) % 28;
+    const effSpeed = cv.speed * conveyorDir;
+    const dir = effSpeed >= 0 ? 1 : -1;
+    const offset = ((time * effSpeed) % 28 + 28) % 28;
     ctx.strokeStyle = "rgba(245, 193, 93, 0.85)";
     ctx.lineWidth = 3;
     for (let x = cv.x - 28 + offset; x < cv.x + cv.w + 28; x += 28) {
