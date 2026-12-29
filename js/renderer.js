@@ -579,20 +579,39 @@ class GameRenderer {
     ctx.stroke();
     ctx.restore();
 
-    // Interactive prompt when player is nearby
+    // Subtle directional preview beam while rotating
+    if (!aligned) {
+      ctx.save();
+      ctx.translate(pr.x, headY);
+      ctx.rotate(pr.displayAngle);
+      const previewGrad = ctx.createLinearGradient(0, 0, 95, 0);
+      previewGrad.addColorStop(0, "rgba(127, 216, 255, 0.55)");
+      previewGrad.addColorStop(1, "rgba(127, 216, 255, 0)");
+      ctx.strokeStyle = previewGrad;
+      ctx.lineWidth = 4;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(18, 0);
+      ctx.lineTo(95, 0);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Interactive prompt & angle readout when player is nearby
     if (near && !aligned) {
       const bob = Math.sin(time * 5) * 3;
-      ctx.fillStyle = "rgba(9, 20, 38, 0.85)";
+      const deg = (pr.angle * 90) % 360;
+      ctx.fillStyle = "rgba(9, 20, 38, 0.88)";
       ctx.strokeStyle = "#f5c15d";
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.roundRect(pr.x - 36, headY - 62 + bob, 72, 22, 6);
+      ctx.roundRect(pr.x - 46, headY - 64 + bob, 92, 24, 6);
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = "#ffe19c";
       ctx.font = "bold 11px Segoe UI, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("E · ROTATE", pr.x, headY - 47 + bob);
+      ctx.fillText(`E · ${deg}° ROTATE`, pr.x, headY - 48 + bob);
     }
     ctx.restore();
   }
