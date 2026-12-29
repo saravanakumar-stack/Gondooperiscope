@@ -64,23 +64,33 @@
       </div>
 
       <!-- MENU OVERLAY -->
-      <div id="screen-menu" class="overlay">
+      <div id="screen-menu" class="overlay menu-overlay">
         <div class="glass-card menu-card">
-          <div class="eyebrow">ALPINE TRAMWAY EXPEDITION</div>
+          <div class="brand-emblem" aria-hidden="true">
+            <svg viewBox="0 0 64 64" width="52" height="52" fill="none">
+              <circle cx="32" cy="18" r="10" stroke="#7fd8ff" stroke-width="2.5" />
+              <circle cx="32" cy="18" r="3.5" fill="#ffe19c" />
+              <line x1="6" y1="18" x2="58" y2="18" stroke="rgba(200,241,255,0.5)" stroke-width="2" />
+              <line x1="32" y1="28" x2="32" y2="38" stroke="#c8f1ff" stroke-width="2.5" />
+              <polygon points="32,36 46,48 32,58 18,48" fill="rgba(245,193,93,0.22)" stroke="#f5c15d" stroke-width="2.2" />
+              <polygon points="32,40 40,48 32,54 24,48" fill="#ffe19c" />
+            </svg>
+          </div>
+          <div class="eyebrow">ALPINE TRAMWAY EXPEDITION · 4 STATIONS</div>
           <h1 class="game-title">GONDOLA <span>PERISCOPE</span></h1>
           <p class="subtitle">
             Ride swinging aerial gondolas, align rotating prism stalks, and project the cable-sheave periscope beam across four high-altitude peaks.
           </p>
           <div class="menu-actions">
-            <button id="btn-play" class="btn btn-primary">PLAY EXPEDITION</button>
-            <button id="btn-levels" class="btn btn-secondary">SELECT LEVEL</button>
+            <button id="btn-play" class="btn btn-primary btn-glow">PLAY EXPEDITION</button>
+            <button id="btn-levels" class="btn btn-secondary">SELECT STATION</button>
           </div>
           <div class="menu-footer">
-            <span>4 Hand-Crafted Levels</span>
+            <span><kbd>Enter</kbd> Start</span>
+            <span class="sep">•</span>
+            <span><kbd>L</kbd> Stations</span>
             <span class="sep">•</span>
             <span>Keyboard, Mouse &amp; Touch</span>
-            <span class="sep">•</span>
-            <span>Web Audio Synth</span>
           </div>
         </div>
       </div>
