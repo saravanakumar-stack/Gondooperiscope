@@ -723,16 +723,17 @@ class GameRenderer {
   drawSentry(ctx, se, time) {
     ctx.save();
     ctx.translate(se.x, se.y);
-    // Scanning cone
+    // Scanning cone (brightens when alerted)
     const dir = se.vx >= 0 ? 1 : -1;
-    const cone = ctx.createLinearGradient(0, 0, dir * 110, 0);
-    cone.addColorStop(0, "rgba(255, 107, 122, 0.36)");
+    const coneLen = se.alert ? 140 : 115;
+    const cone = ctx.createLinearGradient(0, 0, dir * coneLen, 0);
+    cone.addColorStop(0, se.alert ? "rgba(255, 80, 96, 0.56)" : "rgba(255, 107, 122, 0.34)");
     cone.addColorStop(1, "rgba(255, 107, 122, 0)");
     ctx.fillStyle = cone;
     ctx.beginPath();
     ctx.moveTo(0, 0);
-    ctx.lineTo(dir * 110, -24);
-    ctx.lineTo(dir * 110, 24);
+    ctx.lineTo(dir * coneLen, -28);
+    ctx.lineTo(dir * coneLen, 28);
     ctx.closePath();
     ctx.fill();
 
@@ -740,18 +741,30 @@ class GameRenderer {
     const bob = Math.sin(time * 6 + se.x) * 3;
     ctx.translate(0, bob);
     ctx.fillStyle = "#22344d";
-    ctx.strokeStyle = "#ff6b7a";
-    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = se.alert ? "#ff3b52" : "#ff6b7a";
+    ctx.lineWidth = se.alert ? 3 : 2.5;
     ctx.beginPath();
     ctx.arc(0, 0, 17, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
     // Glowing eye
-    ctx.fillStyle = "#ff8fa0";
+    ctx.fillStyle = se.alert ? "#ffe1e6" : "#ff8fa0";
     ctx.beginPath();
     ctx.arc(dir * 7, 0, 5, 0, Math.PI * 2);
     ctx.fill();
+
+    // Warning indicator when player is detected
+    if (se.alert) {
+      ctx.fillStyle = "#ff4f64";
+      ctx.beginPath();
+      ctx.arc(0, -30, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 13px Segoe UI, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("!", 0, -25.5);
+    }
     ctx.restore();
   }
 

@@ -456,12 +456,22 @@
     state.periscopeActive = keys.periscope;
     state.aimAngle = Math.atan2(mouseWorld.y - (p.y + 12), mouseWorld.x - (p.x + p.w / 2));
 
-    // Sentries
+    // Sentries with forward scanning-cone AI
     for (const se of state.sentries) {
+      const px = p.x + p.w / 2;
+      const py = p.y + p.h / 2;
+      const dir = se.vx >= 0 ? 1 : -1;
+      const dx = px - se.x;
+      const dy = Math.abs(py - se.y);
+      const inCone = dx * dir > 0 && Math.abs(dx) < 135 && dy < 42;
+      se.alert = inCone;
+      const targetSpeed = inCone ? se.speed * 1.45 : se.speed;
+      se.vx = dir * targetSpeed;
+
       se.x += se.vx * dt;
       if (se.x <= se.minX) { se.x = se.minX; se.vx = Math.abs(se.speed); }
       if (se.x >= se.maxX) { se.x = se.maxX; se.vx = -Math.abs(se.speed); }
-      const d = Math.hypot(p.x + p.w / 2 - se.x, p.y + p.h / 2 - se.y);
+      const d = Math.hypot(px - se.x, py - se.y);
       if (d < 34) hurtPlayer(se.x);
     }
 
