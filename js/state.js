@@ -2,12 +2,15 @@
 (function () {
   const GameState = Object.freeze({
     TITLE: "menu",
+    MENU: "menu",
     LEVEL_SELECT: "levelSelect",
     PLAYING: "playing",
     PAUSED: "paused",
     LEVEL_COMPLETE: "levelComplete",
     WON: "won",
-    LOST: "lost"
+    VICTORY: "won",
+    LOST: "lost",
+    GAME_OVER: "lost"
   });
 
   const ALLOWED_TRANSITIONS = Object.freeze({
