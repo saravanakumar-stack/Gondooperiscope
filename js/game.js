@@ -11,6 +11,10 @@
   const GRAVITY = 1380;
   const MOVE_SPEED = 310;
   const JUMP_VEL = -585;
+  const GROUND_ACCEL = 16;
+  const GROUND_FRICTION = 13;
+  const AIR_ACCEL = 8;
+  const AIR_FRICTION = 4;
 
   // UI elements
   const hud = document.getElementById("hud");
@@ -110,7 +114,9 @@
       health: 3,
       maxHealth: 3,
       invuln: 0,
-      coyote: 0
+      coyote: 0,
+      jumpBuffer: 0,
+      attachedGondola: null
     };
 
     state.gondolas = lv.gondolas.map((g) => ({
@@ -314,20 +320,31 @@
     if (keys.right) move += 1;
     if (move !== 0) p.facing = move;
 
-    p.vx += (move * MOVE_SPEED - p.vx) * (p.onGround ? 14 : 7) * dt;
+    const rate = move !== 0
+      ? (p.onGround ? GROUND_ACCEL : AIR_ACCEL)
+      : (p.onGround ? GROUND_FRICTION : AIR_FRICTION);
+    p.vx += (move * MOVE_SPEED - p.vx) * Math.min(1, rate * dt);
 
-    // Coyote time & jump
+    // Coyote time & jump buffering
     if (p.onGround) p.coyote = 0.12;
     else p.coyote = Math.max(0, p.coyote - dt);
 
-    if (jumpPressed && p.coyote > 0) {
+    if (jumpPressed) p.jumpBuffer = 0.12;
+    else p.jumpBuffer = Math.max(0, p.jumpBuffer - dt);
+    jumpPressed = false;
+
+    if (p.jumpBuffer > 0 && p.coyote > 0) {
       p.vy = JUMP_VEL;
+      if (p.attachedGondola) {
+        p.vx += (p.attachedGondola.carriageX - p.attachedGondola.prevCarriageX) * 6;
+      }
+      p.attachedGondola = null;
       p.onGround = false;
       p.coyote = 0;
+      p.jumpBuffer = 0;
       window.sound.jump();
       spawnBurst(p.x + p.w / 2, p.y + p.h, "#c8f1ff", 6);
     }
-    jumpPressed = false;
 
     // Gravity
     p.vy = Math.min(820, p.vy + GRAVITY * dt);
@@ -355,7 +372,8 @@
       }
     }
 
-    // Gondola landing deck collision
+    // Gondola landing deck attachment
+    p.attachedGondola = null;
     for (const g of state.gondolas) {
       const deckX = g.carriageX - g.w / 2 + 6;
       const deckY = g.carriageY + g.cableDrop - 6;
@@ -365,6 +383,7 @@
           p.y = deckY - p.h;
           p.vy = 0;
           p.onGround = true;
+          p.attachedGondola = g;
           p.x += g.carriageX - g.prevCarriageX;
         }
       }
