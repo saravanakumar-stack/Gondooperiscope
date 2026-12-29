@@ -3,6 +3,8 @@
   const canvas = document.getElementById("gameCanvas");
   const renderer = new window.GameRenderer(canvas);
   const LEVELS = window.LEVELS;
+  const GameState = window.GameState;
+  const fsm = new window.StateManager(GameState.TITLE);
 
   const LOGICAL_W = 1280;
   const LOGICAL_H = 720;
@@ -138,16 +140,24 @@
     updateHud();
   }
 
-  function setMode(mode) {
-    state.mode = mode;
+  function setMode(mode, payload = null) {
+    if (fsm.current !== mode && !fsm.transition(mode, payload)) {
+      return false;
+    }
+    state.mode = fsm.current;
     Object.values(screens).forEach((el) => el.classList.add("hidden"));
-    const playing = mode === "playing";
+    const playing = state.mode === GameState.PLAYING;
     hud.classList.toggle("hidden", !playing);
     controlHint.classList.toggle("hidden", !playing);
     touchControls.classList.toggle("hidden", !playing);
 
-    if (screens[mode]) screens[mode].classList.remove("hidden");
-    if (mode === "levelSelect") renderLevelCards();
+    if (state.mode === GameState.LEVEL_COMPLETE || state.mode === GameState.WON) {
+      screens.won.classList.remove("hidden");
+    } else if (screens[state.mode]) {
+      screens[state.mode].classList.remove("hidden");
+    }
+    if (state.mode === GameState.LEVEL_SELECT) renderLevelCards();
+    return true;
   }
 
   function renderLevelCards() {
@@ -432,15 +442,15 @@
           localStorage.setItem("gp_completed", JSON.stringify(completedLevels));
         } catch (e) {}
         window.sound.win();
+        const isFinal = state.levelIndex === LEVELS.length - 1;
         document.getElementById("won-eyebrow").textContent =
-          state.levelIndex === LEVELS.length - 1 ? "EXPEDITION COMPLETE" : "STATION CLEARED";
+          isFinal ? "EXPEDITION COMPLETE" : "STATION CLEARED";
         document.getElementById("won-title").textContent = state.level.name.toUpperCase();
         document.getElementById("won-time").textContent = formatTime(state.elapsed);
         document.getElementById("won-shards").textContent = `${state.shardsCollected} / ${state.shards.length}`;
         document.getElementById("won-health").textContent = `${p.health} / ${p.maxHealth}`;
-        document.getElementById("btn-next-level").style.display =
-          state.levelIndex < LEVELS.length - 1 ? "block" : "none";
-        setMode("won");
+        document.getElementById("btn-next-level").style.display = isFinal ? "none" : "block";
+        setMode(isFinal ? GameState.WON : GameState.LEVEL_COMPLETE);
       }
     }
 
@@ -505,13 +515,29 @@
       window.sound.unlock();
       rotatePrism(state.nearestPrism);
     }
-    if (k === "r" && (state.mode === "playing" || state.mode === "paused" || state.mode === "lost")) {
+    if (k === "enter") {
+      window.sound.unlock();
+      if (state.mode === GameState.TITLE) {
+        loadLevel(0);
+        setMode(GameState.PLAYING);
+      } else if (state.mode === GameState.LEVEL_COMPLETE) {
+        loadLevel(state.levelIndex + 1);
+        setMode(GameState.PLAYING);
+      } else if (state.mode === GameState.LOST) {
+        loadLevel(state.levelIndex);
+        setMode(GameState.PLAYING);
+      }
+    }
+    if (k === "l" && state.mode === GameState.TITLE) {
+      setMode(GameState.LEVEL_SELECT);
+    }
+    if (k === "r" && [GameState.PLAYING, GameState.PAUSED, GameState.LOST, GameState.LEVEL_COMPLETE, GameState.WON].includes(state.mode)) {
       window.sound.unlock();
       loadLevel(state.levelIndex);
-      setMode("playing");
+      setMode(GameState.PLAYING);
     }
-    if ((k === "escape" || k === "p") && (state.mode === "playing" || state.mode === "paused")) {
-      setMode(state.mode === "playing" ? "paused" : "playing");
+    if ((k === "escape" || k === "p") && (state.mode === GameState.PLAYING || state.mode === GameState.PAUSED)) {
+      setMode(state.mode === GameState.PLAYING ? GameState.PAUSED : GameState.PLAYING);
     }
     if (k === "m") {
       btnMute.textContent = window.sound.toggleMute() ? "🔇" : "🔊";
