@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Gondola Periscope — Mountain Aerial Tramway</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <div id="viewport">
+      <canvas id="gameCanvas" width="1280" height="720"></canvas>
+
+      <!-- Top HUD (visible only while playing) -->
+      <div id="hud" class="hud hidden">
+        <div class="hud-left">
+          <div class="glass-pill level-badge">
+            <span class="badge-dot"></span>
+            <span id="hud-level-name">01 · Alpine Station</span>
+          </div>
+          <div class="glass-pill progress-pill">
+            <span class="icon">◆</span>
+            <span id="hud-prisms">0 / 1</span>
+            <span class="pill-label">PRISMS</span>
+          </div>
+          <div class="glass-pill">
+            <span class="icon gold">✦</span>
+            <span id="hud-shards">0</span>
+          </div>
+        </div>
+        <div class="hud-center">
+          <div class="glass-pill health-pill" id="hud-hearts" aria-label="Integrity"></div>
+        </div>
+        <div class="hud-right">
+          <div class="glass-pill timer-pill">
+            <span id="hud-timer">00:00</span>
+          </div>
+          <button id="btn-mute" class="icon-btn glass-pill" title="Toggle Sound (M)" aria-label="Toggle Sound">🔊</button>
+          <button id="btn-restart-hud" class="icon-btn glass-pill" title="Restart Level (R)" aria-label="Restart">↻</button>
+          <button id="btn-pause-hud" class="icon-btn glass-pill" title="Pause (Esc/P)" aria-label="Pause">❚❚</button>
+        </div>
+      </div>
+
+      <!-- Subtle bottom-left control hint while playing -->
+      <div id="control-hint" class="control-hint hidden">
+        <span><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd> Move</span>
+        <span><kbd>W</kbd>/<kbd>Space</kbd> Jump</span>
+        <span><kbd>E</kbd> / <kbd>Click</kbd> Rotate Prism</span>
+        <span><kbd>Q</kbd> / <kbd>Shift</kbd> Periscope Beam</span>
+        <span><kbd>R</kbd> Restart</span>
+      </div>
+
+      <!-- Mobile Touch Controls -->
+      <div id="touch-controls" class="touch-controls hidden">
+        <div class="touch-dpad">
+          <button id="t-left" class="touch-btn" aria-label="Move Left">◀</button>
+          <button id="t-right" class="touch-btn" aria-label="Move Right">▶</button>
+        </div>
+        <div class="touch-actions">
+          <button id="t-periscope" class="touch-btn accent-blue" aria-label="Periscope Beam">◎</button>
+          <button id="t-interact" class="touch-btn accent-gold" aria-label="Rotate Prism">↻</button>
+          <button id="t-jump" class="touch-btn primary-jump" aria-label="Jump">▲</button>
+        </div>
+      </div>
+
+      <!-- MENU OVERLAY -->
+      <div id="screen-menu" class="overlay">
+        <div class="glass-card menu-card">
+          <div class="eyebrow">ALPINE TRAMWAY EXPEDITION</div>
+          <h1 class="game-title">GONDOLA <span>PERISCOPE</span></h1>
+          <p class="subtitle">
+            Ride swinging aerial gondolas, align rotating prism stalks, and project the cable-sheave periscope beam across four high-altitude peaks.
+          </p>
+          <div class="menu-actions">
+            <button id="btn-play" class="btn btn-primary">PLAY EXPEDITION</button>
+            <button id="btn-levels" class="btn btn-secondary">SELECT LEVEL</button>
+          </div>
+          <div class="menu-footer">
+            <span>4 Hand-Crafted Levels</span>
+            <span class="sep">•</span>
+            <span>Keyboard, Mouse &amp; Touch</span>
+            <span class="sep">•</span>
+            <span>Web Audio Synth</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- LEVEL SELECT OVERLAY -->
+      <div id="screen-levels" class="overlay hidden">
+        <div class="glass-card levels-card">
+          <div class="card-header">
+            <div>
+              <div class="eyebrow">TRAMWAY ROUTE</div>
+              <h2>SELECT STATION</h2>
+            </div>
+            <button id="btn-back-menu" class="btn btn-ghost">← BACK</button>
+          </div>
+          <div id="level-grid" class="level-grid"></div>
+        </div>
+      </div>
+
+      <!-- PAUSED OVERLAY -->
+      <div id="screen-pause" class="overlay hidden">
+        <div class="glass-card small-card">
+          <div class="eyebrow">EXPEDITION PAUSED</div>
+          <h2>HOLDING AT STATION</h2>
+          <div class="stack-actions">
+            <button id="btn-resume" class="btn btn-primary">RESUME</button>
+            <button id="btn-restart-pause" class="btn btn-secondary">RESTART (R)</button>
+            <button id="btn-levels-pause" class="btn btn-ghost">LEVEL SELECT</button>
+            <button id="btn-menu-pause" class="btn btn-ghost">MAIN MENU</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- WON OVERLAY -->
+      <div id="screen-won" class="overlay hidden">
+        <div class="glass-card small-card won-card">
+          <div class="eyebrow gold-text" id="won-eyebrow">STATION CLEARED</div>
+          <h2 id="won-title">BEACON ALIGNED</h2>
+          <div class="stats-row">
+            <div class="stat-box">
+              <span class="stat-label">TIME</span>
+              <span class="stat-value" id="won-time">00:00</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">SHARDS</span>
+              <span class="stat-value gold-text" id="won-shards">0 / 0</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">INTEGRITY</span>
+              <span class="stat-value ice-text" id="won-health">3 / 3</span>
+            </div>
+          </div>
+          <div class="stack-actions">
+            <button id="btn-next-level" class="btn btn-primary">NEXT STATION →</button>
+            <button id="btn-replay-won" class="btn btn-secondary">REPLAY</button>
+            <button id="btn-levels-won" class="btn btn-ghost">LEVEL SELECT</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- LOST OVERLAY -->
+      <div id="screen-lost" class="overlay hidden">
+        <div class="glass-card small-card lost-card">
+          <div class="eyebrow danger-text">CABLE DISCONNECTED</div>
+          <h2>EXPEDITION LOST</h2>
+          <p class="subtitle compact">Regroup at the platform and realign the prism network.</p>
+          <div class="stack-actions">
+            <button id="btn-retry" class="btn btn-primary">RETRY STATION (R)</button>
+            <button id="btn-levels-lost" class="btn btn-secondary">LEVEL SELECT</button>
+            <button id="btn-menu-lost" class="btn btn-ghost">MAIN MENU</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
