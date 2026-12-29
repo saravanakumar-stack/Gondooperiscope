@@ -84,6 +84,13 @@ class SoundEngine {
       setTimeout(() => this.playTone(n, n * 1.01, 0.45, "triangle", 0.11), i * 95);
     });
   }
+
+  defeat() {
+    const notes = [330, 293.66, 246.94, 196];
+    notes.forEach((n, i) => {
+      setTimeout(() => this.playTone(n, n * 0.96, 0.34, "sawtooth", 0.08), i * 110);
+    });
+  }
 }
 
 window.sound = new SoundEngine();

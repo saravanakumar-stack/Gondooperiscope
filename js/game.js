@@ -276,6 +276,7 @@
     updateHud();
 
     if (p.health <= 0) {
+      window.sound.defeat();
       setMode("lost");
     }
   }
