@@ -116,7 +116,10 @@
       invuln: 0,
       coyote: 0,
       jumpBuffer: 0,
-      attachedGondola: null
+      attachedGondola: null,
+      animState: "idle",
+      scaleX: 1,
+      scaleY: 1
     };
 
     state.gondolas = lv.gondolas.map((g) => ({
@@ -335,6 +338,8 @@
 
     if (p.jumpBuffer > 0 && p.coyote > 0) {
       p.vy = JUMP_VEL;
+      p.scaleX = 0.82;
+      p.scaleY = 1.22;
       if (p.attachedGondola) {
         p.vx += (p.attachedGondola.carriageX - p.attachedGondola.prevCarriageX) * 6;
       }
@@ -408,7 +413,19 @@
 
     if (p.onGround && !wasOnGround) {
       window.sound.land();
+      p.scaleX = 1.24;
+      p.scaleY = 0.78;
+      spawnBurst(p.x + p.w / 2, p.y + p.h, "#d8f0ff", 7);
     }
+
+    // Smoothly relax squash-and-stretch and update animation state
+    p.scaleX += (1 - p.scaleX) * Math.min(1, 14 * dt);
+    p.scaleY += (1 - p.scaleY) * Math.min(1, 14 * dt);
+    if (p.invuln > 0.9) p.animState = "damaged";
+    else if (!p.onGround && p.vy < -40) p.animState = "jump";
+    else if (!p.onGround && p.vy > 40) p.animState = "fall";
+    else if (Math.abs(p.vx) > 25) p.animState = "move";
+    else p.animState = "idle";
 
     // Fall into abyss
     if (p.y > state.level.worldHeight + 80) {

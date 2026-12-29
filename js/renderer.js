@@ -815,11 +815,26 @@ class GameRenderer {
     const cx = p.x + p.w / 2;
     const cy = p.y + p.h / 2;
 
-    // Ground shadow
+    // Ground shadow (scales softly when airborne)
     ctx.fillStyle = "rgba(0,0,0,0.28)";
     ctx.beginPath();
-    ctx.ellipse(cx, p.y + p.h + 2, 14, 4, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx, p.y + p.h + 2, p.onGround ? 14 : 10, 4, 0, 0, Math.PI * 2);
     ctx.fill();
+
+    // Apply squash-and-stretch & subtle idle breathing from foot pivot
+    const breath = p.animState === "idle" ? Math.sin(time * 3.4) * 1.4 : 0;
+    ctx.translate(cx, p.y + p.h);
+    ctx.scale(p.scaleX || 1, p.scaleY || 1);
+    ctx.translate(-cx, -(p.y + p.h) + breath);
+
+    // Damaged feedback ring
+    if (p.animState === "damaged") {
+      ctx.strokeStyle = "rgba(255, 107, 122, 0.7)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 30, 0, Math.PI * 2);
+      ctx.stroke();
+    }
 
     // Flowing alpine scarf
     ctx.strokeStyle = "#f5c15d";
