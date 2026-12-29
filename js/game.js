@@ -357,6 +357,16 @@
     // Gravity
     p.vy = Math.min(820, p.vy + GRAVITY * dt);
 
+    // Conveyor reversal timing (toggles every 5.5s on levels with conveyors)
+    state.conveyorDir = Math.floor(state.elapsed / 5.5) % 2 === 0 ? 1 : -1;
+
+    // Subtle crosswind gust when airborne on high-altitude levels
+    const gustWave = Math.sin(state.time * 0.9);
+    state.crosswindActive = wind >= 40 && gustWave > 0.35;
+    if (state.crosswindActive && !p.onGround) {
+      p.vx -= (wind * 1.15) * dt;
+    }
+
     const allSolids = [...state.level.platforms, ...state.level.conveyors];
 
     // Move & resolve horizontal collisions (prevents clipping into platform sides)
@@ -389,7 +399,7 @@
           p.vy = 0;
           p.onGround = true;
           if (s.speed) {
-            p.x += s.speed * dt;
+            p.x += s.speed * state.conveyorDir * dt;
             p.x = Math.max(10, Math.min(state.level.worldWidth - p.w - 10, p.x));
           }
         }
