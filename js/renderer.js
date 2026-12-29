@@ -27,7 +27,10 @@ class GameRenderer {
 
     // Support towers & catenary cables behind platforms
     for (const t of level.towers) this.drawTower(ctx, t, time);
-    for (const c of level.cables) this.drawCable(ctx, c);
+    for (const c of level.cables) this.drawCable(ctx, c, time);
+
+    // Spawn gondola station terminal
+    this.drawStationTerminal(ctx, level.spawn, time);
 
     // Exit Beacon / Grand Station Gate
     this.drawExitGate(ctx, level.exit, state.gateOpen, state.prismsAligned, state.prisms.length, time);
@@ -122,6 +125,28 @@ class GameRenderer {
     ctx.beginPath();
     ctx.arc(sunX, sunY, 34, 0, Math.PI * 2);
     ctx.fill();
+
+    // Subtle atmospheric light rays
+    ctx.save();
+    ctx.translate(sunX, sunY);
+    for (let i = 0; i < 4; i++) {
+      const ang = 0.4 + i * 0.45 + Math.sin(time * 0.25 + i) * 0.05;
+      ctx.save();
+      ctx.rotate(ang);
+      const ray = ctx.createLinearGradient(0, 0, 520, 0);
+      ray.addColorStop(0, "rgba(255, 234, 184, 0.11)");
+      ray.addColorStop(1, "rgba(255, 234, 184, 0)");
+      ctx.fillStyle = ray;
+      ctx.beginPath();
+      ctx.moveTo(0, -14);
+      ctx.lineTo(520, -48);
+      ctx.lineTo(520, 48);
+      ctx.lineTo(0, 14);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
   }
 
   drawParallaxMountains(ctx, pal, camX, time) {
@@ -266,7 +291,7 @@ class GameRenderer {
     ctx.restore();
   }
 
-  drawCable(ctx, c) {
+  drawCable(ctx, c, time) {
     const mx = (c.x1 + c.x2) / 2;
     const my = (c.y1 + c.y2) / 2 + c.sag;
     ctx.save();
@@ -283,6 +308,76 @@ class GameRenderer {
     ctx.moveTo(c.x1, c.y1 - 1);
     ctx.quadraticCurveTo(mx, my - 1, c.x2, c.y2 - 1);
     ctx.stroke();
+
+    // Animated haul-cable damper beads
+    ctx.fillStyle = "rgba(245, 193, 93, 0.65)";
+    for (let i = 0; i < 4; i++) {
+      const t = ((time * 0.08 + i * 0.25) % 1);
+      const omt = 1 - t;
+      const bx = omt * omt * c.x1 + 2 * omt * t * mx + t * t * c.x2;
+      const by = omt * omt * c.y1 + 2 * omt * t * my + t * t * c.y2;
+      ctx.beginPath();
+      ctx.arc(bx, by, 2.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  drawStationTerminal(ctx, spawn, time) {
+    const x = spawn.x - 42;
+    const baseY = spawn.y + 80;
+    ctx.save();
+    // Timber & steel chalet station house
+    ctx.fillStyle = "#162942";
+    ctx.strokeStyle = "#4d7096";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(x, baseY - 108, 108, 108, [6, 6, 0, 0]);
+    ctx.fill();
+    ctx.stroke();
+
+    // Pitched snowy roof
+    ctx.fillStyle = "#0e1c30";
+    ctx.beginPath();
+    ctx.moveTo(x - 16, baseY - 104);
+    ctx.lineTo(x + 54, baseY - 142);
+    ctx.lineTo(x + 124, baseY - 104);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = "#e6f2fc";
+    ctx.lineWidth = 6;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(x - 14, baseY - 104);
+    ctx.lineTo(x + 54, baseY - 142);
+    ctx.lineTo(x + 122, baseY - 104);
+    ctx.stroke();
+
+    // Warm station window
+    const glow = 0.78 + 0.14 * Math.sin(time * 2.2);
+    ctx.fillStyle = `rgba(255, 218, 138, ${glow})`;
+    ctx.beginPath();
+    ctx.roundRect(x + 18, baseY - 82, 42, 34, 4);
+    ctx.fill();
+    ctx.strokeStyle = "#2b4260";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x + 39, baseY - 82);
+    ctx.lineTo(x + 39, baseY - 48);
+    ctx.stroke();
+
+    // Boarding doorway
+    ctx.fillStyle = "#0a1526";
+    ctx.beginPath();
+    ctx.roundRect(x + 70, baseY - 62, 26, 62, [6, 6, 0, 0]);
+    ctx.fill();
+
+    // Overhead station lantern
+    ctx.fillStyle = "#ffe19c";
+    ctx.beginPath();
+    ctx.arc(x + 83, baseY - 72, 4, 0, Math.PI * 2);
+    ctx.fill();
     ctx.restore();
   }
 
