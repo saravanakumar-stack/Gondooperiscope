@@ -121,6 +121,7 @@
       scaleX: 1,
       scaleY: 1
     };
+    state.checkpoint = { x: lv.spawn.x, y: lv.spawn.y };
 
     state.gondolas = lv.gondolas.map((g) => ({
       ...g,
@@ -242,6 +243,8 @@
       window.sound.prismLock();
       spawnBurst(pr.x, pr.y - 72, "#ffe19c", 22);
       state.shake = Math.max(state.shake, 7);
+      // Save checkpoint at aligned prism station
+      state.checkpoint = { x: pr.x - 14, y: pr.y - 54 };
     } else {
       window.sound.rotatePrism();
       spawnBurst(pr.x, pr.y - 72, "#7fd8ff", 10);
@@ -427,11 +430,11 @@
     else if (Math.abs(p.vx) > 25) p.animState = "move";
     else p.animState = "idle";
 
-    // Fall into abyss
+    // Fall into abyss — respawn at latest checkpoint
     if (p.y > state.level.worldHeight + 80) {
       hurtPlayer(p.x);
-      p.x = state.level.spawn.x;
-      p.y = state.level.spawn.y;
+      p.x = state.checkpoint.x;
+      p.y = state.checkpoint.y;
       p.vx = 0;
       p.vy = 0;
     }
